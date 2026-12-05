@@ -118,7 +118,7 @@ The public API has usage limits and is offered for non-commercial use; check the
 
 - Atmos uses keyless Open-Meteo requests. Earlier commits contain a legacy OpenWeather credential. If it is still active, revoke it in the OpenWeather account.
 - No secret or key is needed in the frontend. `.env*` files are ignored defensively; values bundled into a browser application are public, including Vite `VITE_*` values.
-- Compatible dependency fixes updated Vite and transitive build/lint packages. The production dependency audit reports zero vulnerabilities. The full audit still reports six moderate findings through ESLint's transitive `minimatch` dependency, with no compatible automatic fix reported. These are development tooling findings; reassess when upstream releases a fix rather than forcing an incompatible override.
+- Run `npm audit --omit=dev` to check production dependencies and `npm audit` to include development tools such as ESLint and Vitest.
 - No offline forecast cache, background polling, automatic reload, alerts, air quality, or reverse geocoding. Forecasts update on user request. The clock updates while the weather view is open.
 - Missing precipitation probabilities or polar sun events display **Unavailable**. Required data failures deliberately show retryable errors instead of partial, misleading forecasts.
 - Searches return up to eight provider-ranked matches and depend on Open-Meteo's location coverage. Search allows city/postal-code names; it does not parse arbitrary street addresses.
@@ -158,4 +158,4 @@ Added:
 
 Removed: `src/components/WeatherCard.jsx`, `src/assets/react.svg`, `public/vite.svg`.
 
-Final automated checks for this refactor: production build and ESLint passed; 67 tests passed across five files. The current source credential-pattern scan found no matches. Production `npm audit --omit=dev` passed; the full audit's remaining development-tooling findings are described above. Browser checks covered live search/selection, no results, units, recent-location recovery, focus/keyboard scrolling, and 320px through desktop layouts. The checked console contained no warnings or errors.
+The production build, ESLint, and 67 tests across five files passed for this refactor. The source scan found no credential patterns. Browser checks covered live search and location selection, no results, unit switching, recent locations, keyboard scrolling, and layouts from 320px through desktop widths.
