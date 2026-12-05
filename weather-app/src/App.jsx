@@ -1,204 +1,271 @@
-// App.js
-// import { useState } from 'react';
-// import SearchBar from './components/SearchBar';
-// import WeatherCard from './components/WeatherCard';
-// import ForecastCard from './components/ForecastCard';
-// import ErrorComponent from './components/ErrorComponent';
-// import UnitSwitcher from './components/UnitSwitcher';
-// import './App.css';
+import { useEffect, useRef, useState } from "react";
+import SearchBar from "./components/SearchBar";
+import LocationResults from "./components/LocationResults";
+import CurrentConditions from "./components/CurrentConditions";
+import HourlyForecast from "./components/HourlyForecast";
+import DailyForecast from "./components/DailyForecast";
+import StatusContent from "./components/StatusContent";
+import RecentLocations from "./components/RecentLocations";
+import UnitToggle from "./components/UnitToggle";
+import Icon from "./components/Icon";
+import { getWeather, searchLocations } from "./services/weather";
+import {
+  readRecentLocations,
+  readUnits,
+  saveRecentLocations,
+  saveUnits,
+} from "./utils/storage";
+import "./App.css";
 
-// function App() {
-//   const [weatherData, setWeatherData] = useState(null);
-//   const [error, setError] = useState(null);
-//   const [unit, setUnit] = useState('metric'); // Default unit: Celsius
+function App() {
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState({ status: "idle" });
+  const [units, setUnits] = useState(readUnits);
+  const [recent, setRecent] = useState(readRecentLocations);
+  const operation = useRef({ id: 0, controller: null });
+  const inputRef = useRef(null);
+  const headingRef = useRef(null);
 
-//   const fetchWeatherData = async (query) => {
-//     try {
-//       const response = await fetch(
-//         'https://api.tomorrow.io/v4/weather/forecast?location=42.3478,-71.0466&apikey=VanAVMlzvDr9u4SCh5q7zAR1m3IQYtKn'
-//       );
-//       if (!response.ok) {
-//         throw new Error('Location not found');
-//       }
-//       const data = await response.json();
-//       setWeatherData(data);
-//       setError(null);
-//     } catch (error) {
-//       setError(error.message);
-//       setWeatherData(null);
-//     }
-//   };
-
-//   const handleSearch = (query) => {
-//     fetchWeatherData(query);
-//   };
-
-//   const handleUnitChange = (newUnit) => {
-//     setUnit(newUnit);
-//     if (weatherData) {
-//       fetchWeatherData(weatherData.name); // Refresh weather data with new unit
-//     }
-//   };
-
-//   return (
-//     <div className="app">
-//       <h1>Weather Application</h1>
-//       <SearchBar onSearch={handleSearch} />
-//       <UnitSwitcher unit={unit} onUnitChange={handleUnitChange} />
-//       {error && <ErrorComponent message={error} />}
-//       {weatherData && (
-//         <>
-//           <WeatherCard weatherData={weatherData} unit={unit} />
-//           <ForecastCard unit={unit} />
-//         </>
-//       )}
-//     </div>
-//   );
-// }
-
-// export default App;
-
-// const api = {
-//   key: '6d2d14a469ad378aad0c974c9b5d85c3',
-//   base: 'https://api.openweathermap.org/data/2.5/',
-// };
-// function App() {
-//   const [search, setSearch] = useState('');
-
-//   const searchPressed = () => {
-//     fetch(`${api.base}weather?q=${search}&units=metric&APPID=${api.key}`)
-//       .then((res) => res.json())
-//       .then((result) => {
-//         console.log(result);
-//       });
-//   };
-//   return (
-//     <div>
-//       <header>
-//         {/* header */}
-//         <h1>Weather App</h1>
-//         {/* //search box */}
-
-//         <div>
-//           <input
-//             type="text"
-//             placeholder="Enter city/town..."
-//             onChange={(e) => setSearch(e.target.value)}
-//           />
-//           <button onClick={searchPressed}>Search</button>
-//         </div>
-
-//         {/* //location  */}
-//         <p>New York City, USA</p>
-
-//         {/* //temperature f/c  */}
-//         <p>32 *F</p>
-
-//         {/* //condition: sunny */}
-//         <p>Sunny</p>
-//       </header>
-//     </div>
-//   );
-// }
-// export default App;
-
-// import React, { useState, useEffect } from 'react';
-// import axios from 'axios';
-// import SearchBar from './components/SearchBar';
-// import WeatherCard from './components/WeatherCard';
-// import ForecastCard from './components/ForecastCard';
-// import Loader from './components/Loader';
-// import Layout from './components/Layout';
-
-// const App = () => {
-//   const [location, setLocation] = useState('');
-//   const [weatherData, setWeatherData] = useState(null);
-//   const [forecastData, setForecastData] = useState([]);
-//   const [isLoading, setIsLoading] = useState(false);
-//   const [error, setError] = useState(null);
-//   const [showBackButton, setShowBackButton] = useState(false);
-
-//   const handleSearch = async (city) => {
-//     setIsLoading(true);
-//     setShowBackButton(true);
-//     try {
-//       const weatherResponse = await axios.get(
-//         `https://api.openweathermap.org/data/2.5/weather?q=${city}&units=metric&appid=6d2d14a469ad378aad0c974c9b5d85c3`
-//       );
-
-//       const {
-//         coord: { lat, lon },
-//       } = weatherResponse.data;
-
-//       const forecastResponse = await axios.get(
-//         `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&units=metric&appid=6d2d14a469ad378aad0c974c9b5d85c3`
-//       );
-
-//       console.log('Forecast Data:', forecastResponse.data.list); // Log the forecast data
-
-//       setWeatherData(weatherResponse.data);
-//       const sortedForecastData = forecastResponse.data.list.sort(
-//         (a, b) => a.dt - b.dt
-//       ); // Sort forecast data by date
-//       setForecastData(sortedForecastData);
-//       setLocation(city);
-//       setError(null); // Reset error state
-//     } catch (error) {
-//       console.error('Error fetching data:', error); // Log the error
-//       setError('Error fetching weather data. Please try again.');
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   };
-
-//   const handleBackButton = () => {
-//     setWeatherData(null);
-//     setForecastData([]);
-//     setLocation('');
-//     setShowBackButton(false);
-//   };
-
-//   return (
-//     <Layout>
-//       <div className="home-page">
-//         {showBackButton && (
-//           <button className="back-button" onClick={handleBackButton}>
-//             <i className="fas fa-arrow-left"></i> Back
-//           </button>
-//         )}
-//         <SearchBar onSearch={handleSearch} />
-//         {isLoading ? (
-//           <Loader />
-//         ) : weatherData ? (
-//           <div className="weather-container">
-//             <WeatherCard location={location} weatherData={weatherData} />
-//             <div className="forecast-container">
-//               {forecastData.slice(0, 5).map((forecast, index) => (
-//                 <ForecastCard key={index} forecast={forecast} />
-//               ))}
-//             </div>
-//           </div>
-//         ) : (
-//           <p>Please search for a location to see the weather.</p>
-//         )}
-//       </div>
-//     </Layout>
-//   );
-// };
-
-// export default App;
-
-import React from 'react';
-import WeatherCard from './components/WeatherCard';
-
-const App = () => {
-  return (
-    <>
-      <div>
-        <WeatherCard />
-      </div>
-    </>
+  useEffect(
+    () => () => {
+      operation.current.id += 1;
+      operation.current.controller?.abort();
+    },
+    [],
   );
-};
+
+  useEffect(() => {
+    if (
+      !view.validation &&
+      ["results", "empty", "success", "error"].includes(view.status)
+    ) {
+      headingRef.current?.focus();
+    }
+  }, [view.status, view.validation]);
+
+  // A location callback can arrive after the next search starts.
+  function beginOperation() {
+    operation.current.controller?.abort();
+    const controller = new AbortController();
+    const id = operation.current.id + 1;
+    operation.current = { id, controller };
+    return {
+      signal: controller.signal,
+      isCurrent: () => operation.current.id === id,
+    };
+  }
+
+  function showError(error, request, retry) {
+    if (!request.isCurrent() || error.name === "AbortError") return;
+    setView({
+      status: "error",
+      message: error.message || "Something went wrong. Please try again.",
+      retry,
+    });
+  }
+
+  async function search(value) {
+    const request = beginOperation();
+    const submittedQuery = value.trim();
+    if (submittedQuery.length < 2) {
+      setView({
+        status: "error",
+        validation: true,
+        message: "Enter at least two characters to search for a location.",
+      });
+      inputRef.current?.focus();
+      return;
+    }
+    setView({ status: "searching", query: submittedQuery });
+    try {
+      const results = await searchLocations(submittedQuery, {
+        signal: request.signal,
+      });
+      if (!request.isCurrent()) return;
+      setView({
+        status: results.length ? "results" : "empty",
+        results,
+        query: submittedQuery,
+      });
+    } catch (error) {
+      showError(error, request, () => search(submittedQuery));
+    }
+  }
+
+  async function loadLocation(location, request = beginOperation()) {
+    setView({ status: "weather-loading", location });
+    try {
+      const forecast = await getWeather(location, { signal: request.signal });
+      if (!request.isCurrent()) return;
+      setView({ status: "success", location, forecast });
+      setRecent((previous) =>
+        [location, ...previous.filter((item) => item.id !== location.id)].slice(
+          0,
+          5,
+        ),
+      );
+    } catch (error) {
+      showError(error, request, () => loadLocation(location));
+    }
+  }
+
+  useEffect(() => {
+    saveRecentLocations(recent);
+  }, [recent]);
+  useEffect(() => {
+    saveUnits(units);
+  }, [units]);
+
+  function handleCurrentLocation() {
+    const request = beginOperation();
+    if (!navigator.geolocation) {
+      setView({
+        status: "error",
+        message:
+          "Your browser does not support location access. Search for a city instead.",
+      });
+      return;
+    }
+    setView({ status: "locating" });
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (!request.isCurrent()) return;
+        const latitude = Math.round(coords.latitude * 100) / 100;
+        const longitude = Math.round(coords.longitude * 100) / 100;
+        loadLocation(
+          {
+            id: `geo:${latitude},${longitude}`,
+            name: "Current location",
+            region: `${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°`,
+            country: "",
+            latitude,
+            longitude,
+          },
+          request,
+        );
+      },
+      (error) => {
+        if (!request.isCurrent()) return;
+        const message =
+          error.code === 1
+            ? "Location access was denied. Allow location access in your browser settings, or search for a city."
+            : error.code === 3
+              ? "Finding your location took too long. Try again, or search for a city."
+              : "Your location is unavailable. Try again, or search for a city.";
+        setView({ status: "error", message, retry: handleCurrentLocation });
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  }
+
+  function clearSearch() {
+    beginOperation();
+    setQuery("");
+    setView({ status: "idle" });
+    inputRef.current?.focus();
+  }
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#forecast">
+        Skip to forecast
+      </a>
+      <header className="app-header">
+        <a className="brand" href="./" aria-label="Atmos home">
+          <span className="brand-symbol">
+            <Icon name="sun" />
+          </span>
+          <span>
+            atmos<span className="brand-period">.</span>
+          </span>
+        </a>
+        <span className="header-note">A clearer view of your day</span>
+        <UnitToggle units={units} onChange={setUnits} />
+      </header>
+      <div className="workspace">
+        <aside className="sidebar" aria-label="Find weather">
+          <div className="sidebar-intro">
+            <p className="eyebrow">NEAR OR FAR</p>
+            <h1>
+              Find your
+              <br /> forecast.
+            </h1>
+            <p>Your next day, a little clearer.</p>
+          </div>
+          <SearchBar
+            query={query}
+            onChange={setQuery}
+            onSearch={search}
+            onClear={clearSearch}
+            inputRef={inputRef}
+            invalid={Boolean(view.validation)}
+          />
+          <div className="search-divider">
+            <span>or stay local</span>
+          </div>
+          <button className="location-button" onClick={handleCurrentLocation}>
+            <Icon name="locate" /> Use my location
+          </button>
+          <p className="location-privacy">
+            Location is only requested when you ask.
+          </p>
+          <RecentLocations
+            locations={recent}
+            onSelect={loadLocation}
+            onClear={() => setRecent([])}
+          />
+          <div className="sidebar-footnote">
+            <Icon name="globe" />
+            <p>
+              Every place has a forecast.
+              <br />
+              <strong>Find yours.</strong>
+            </p>
+          </div>
+        </aside>
+        <main id="forecast" className="forecast-main" tabIndex={-1}>
+          {view.status === "success" ? (
+            <>
+              <CurrentConditions
+                location={view.location}
+                forecast={view.forecast}
+                units={units}
+                headingRef={headingRef}
+                onRefresh={() => loadLocation(view.location)}
+              />
+              <HourlyForecast
+                hours={view.forecast.hourly}
+                timezone={view.forecast.timezone}
+                units={units}
+              />
+              <DailyForecast
+                days={view.forecast.daily}
+                timezone={view.forecast.timezone}
+                units={units}
+              />
+            </>
+          ) : view.status === "results" ? (
+            <LocationResults
+              locations={view.results}
+              query={view.query}
+              onSelect={loadLocation}
+              headingRef={headingRef}
+            />
+          ) : (
+            <StatusContent view={view} headingRef={headingRef} />
+          )}
+        </main>
+      </div>
+      <footer className="app-footer">
+        <p>Made for the everyday. And the days away.</p>
+        <p>
+          Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · Location
+          data by <a href="https://www.geonames.org/">GeoNames</a> ·{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        </p>
+      </footer>
+    </div>
+  );
+}
 
 export default App;
